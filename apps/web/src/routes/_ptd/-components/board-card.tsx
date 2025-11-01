@@ -3,23 +3,29 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
+import { EmailsQuery } from '@/http/auth/auth.query'
 import type { Task } from '@/http/task/dto/task-dto'
 import { TaskPriorityEnum } from '@/http/task/enums/task-priority.enum'
-import { useDeleteTaskMutation } from '@/http/task/task-query'
-import { ColorPriority } from '@/utils/color-state'
+import { TaskStatusEnum } from '@/http/task/enums/task-status.enum'
+import {
+  useDeleteTaskMutation,
+  useUpdateTaskMutation,
+} from '@/http/task/task-query'
+import { ColorPriority, ColorStatus } from '@/utils/color-state'
+import { PRIORITY_LABELS, STATUS_LABELS } from '@/utils/label-convert'
+import { cn } from '@/utils/utils'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { ChartBarIncreasingIcon, Pen, SwatchBook, Trash } from 'lucide-react'
 
 interface BoardCardProps {
   task: Task
-}
-
-const PRIORITY_LABELS: Record<TaskPriorityEnum, string> = {
-  [TaskPriorityEnum.LOW]: 'Baixa',
-  [TaskPriorityEnum.MEDIUM]: 'Média',
-  [TaskPriorityEnum.HIGH]: 'Alta',
-  [TaskPriorityEnum.URGENT]: 'Urgente',
 }
 
 export function BoardCard({ task }: BoardCardProps) {
@@ -27,9 +33,20 @@ export function BoardCard({ task }: BoardCardProps) {
   const priorityColor = ColorPriority(priority)
   const priorityLabel = PRIORITY_LABELS[priority]
   const deleteTaskMutation = useDeleteTaskMutation()
+  const updateTaskMutation = useUpdateTaskMutation()
+  const assigneesIds = [...task?.assignees.map(assignee => assignee.userId)]
+  const { data: emailMap } = useSuspenseQuery(EmailsQuery(assigneesIds))
 
   const handleDeleteTask = () => {
     deleteTaskMutation.mutate(task.id)
+  }
+
+  const handleUpdateStatus = (status: TaskStatusEnum) => {
+    updateTaskMutation.mutate({ id: task.id, data: { status } })
+  }
+
+  const handleUpdatePriority = (priority: TaskPriorityEnum) => {
+    updateTaskMutation.mutate({ id: task.id, data: { priority } })
   }
 
   return (
@@ -53,16 +70,21 @@ export function BoardCard({ task }: BoardCardProps) {
               </span>
 
               <div className='ml-auto flex -space-x-2'>
-                {task.assignees.slice(0, 2).map((assignee, index) => (
-                  <Avatar
-                    key={assignee.userId}
-                    className='h-8 w-8 text-primary border-2 border-card'
-                  >
-                    <AvatarFallback className='text-xs'>
-                      {String.fromCharCode(65 + (index % 26))}
-                    </AvatarFallback>
-                  </Avatar>
-                ))}
+                {task.assignees.slice(0, 2).map(assignee => {
+                  const email = emailMap[assignee.userId]
+                  const username = email?.split('@')[0] || 'Unknown'
+                  const initials = username.slice(0, 2).toUpperCase()
+                  return (
+                    <Avatar
+                      key={assignee.userId}
+                      className='h-8 w-8 text-primary border-2 border-card'
+                    >
+                      <AvatarFallback className='text-xs'>
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                  )
+                })}
                 {task.assignees.length > 2 && (
                   <div className='h-8 w-8 text-primary rounded-full bg-muted border-2 border-card flex items-center justify-center text-xs font-medium'>
                     +{task.assignees.length - 2}
@@ -73,7 +95,120 @@ export function BoardCard({ task }: BoardCardProps) {
           </div>
         </Link>
       </ContextMenuTrigger>
-      <ContextMenuContent className='w-52'>
+      <ContextMenuContent className='w-48'>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger inset>
+            <SwatchBook className='mr-2 h-4 w-4 text-primary' />
+            Status
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent className='w-44'>
+            <ContextMenuItem
+              disabled={task.status === TaskStatusEnum.TODO}
+              onClick={() => handleUpdateStatus(TaskStatusEnum.TODO)}
+            >
+              <div
+                className={cn(
+                  ColorStatus(TaskStatusEnum.TODO),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {STATUS_LABELS[TaskStatusEnum.TODO]}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={task.status === TaskStatusEnum.IN_PROGRESS}
+              onClick={() => handleUpdateStatus(TaskStatusEnum.IN_PROGRESS)}
+            >
+              <div
+                className={cn(
+                  ColorStatus(TaskStatusEnum.IN_PROGRESS),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {STATUS_LABELS[TaskStatusEnum.IN_PROGRESS]}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={task.status === TaskStatusEnum.REVIEW}
+              onClick={() => handleUpdateStatus(TaskStatusEnum.REVIEW)}
+            >
+              <div
+                className={cn(
+                  ColorStatus(TaskStatusEnum.REVIEW),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {STATUS_LABELS[TaskStatusEnum.REVIEW]}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={task.status === TaskStatusEnum.DONE}
+              onClick={() => handleUpdateStatus(TaskStatusEnum.DONE)}
+            >
+              <div
+                className={cn(
+                  ColorStatus(TaskStatusEnum.DONE),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {STATUS_LABELS[TaskStatusEnum.DONE]}
+            </ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger inset>
+            <ChartBarIncreasingIcon className='mr-2 h-4 w-4 text-emerald-500' />
+            Prioridade
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent className='w-44'>
+            <ContextMenuItem
+              disabled={task.priority === TaskPriorityEnum.LOW}
+              onClick={() => handleUpdatePriority(TaskPriorityEnum.LOW)}
+            >
+              <div
+                className={cn(
+                  ColorPriority(TaskPriorityEnum.LOW),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {PRIORITY_LABELS[TaskPriorityEnum.LOW]}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={task.priority === TaskPriorityEnum.MEDIUM}
+              onClick={() => handleUpdatePriority(TaskPriorityEnum.MEDIUM)}
+            >
+              <div
+                className={cn(
+                  ColorPriority(TaskPriorityEnum.MEDIUM),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {PRIORITY_LABELS[TaskPriorityEnum.MEDIUM]}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={task.priority === TaskPriorityEnum.HIGH}
+              onClick={() => handleUpdatePriority(TaskPriorityEnum.HIGH)}
+            >
+              <div
+                className={cn(
+                  ColorPriority(TaskPriorityEnum.HIGH),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {PRIORITY_LABELS[TaskPriorityEnum.HIGH]}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={task.priority === TaskPriorityEnum.URGENT}
+              onClick={() => handleUpdatePriority(TaskPriorityEnum.URGENT)}
+            >
+              <div
+                className={cn(
+                  ColorPriority(TaskPriorityEnum.URGENT),
+                  'h-3 w-3 rounded-full',
+                )}
+              />
+              {PRIORITY_LABELS[TaskPriorityEnum.URGENT]}
+            </ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
         <ContextMenuItem inset asChild>
           <Link
             to={'/task/$taskId'}
@@ -81,8 +216,9 @@ export function BoardCard({ task }: BoardCardProps) {
             search={{
               editTaskOpen: 'true',
             }}
-            className='text-yellow-500'
+            className='w-full'
           >
+            <Pen className='mr-2 h-4 w-4 text-yellow-500' />
             Editar
           </Link>
         </ContextMenuItem>
@@ -90,11 +226,12 @@ export function BoardCard({ task }: BoardCardProps) {
         <ContextMenuItem inset asChild>
           <button
             type='button'
-            className='text-destructive w-full'
+            className='w-full'
             disabled={deleteTaskMutation.isPending}
             onClick={handleDeleteTask}
           >
-            {deleteTaskMutation.isPending ? 'Deletando...' : 'Delete'}
+            <Trash className='mr-2 h-4 w-4 text-destructive' />
+            {deleteTaskMutation.isPending ? 'Deletando...' : 'Deletar'}
           </button>
         </ContextMenuItem>
       </ContextMenuContent>

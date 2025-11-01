@@ -7,7 +7,6 @@ type RecentHistoryProps = {
 }
 
 export function RecentHistory({ history }: RecentHistoryProps) {
-  // Pegar apenas os 2 primeiros do histórico e extrair seus IDs únicos
   const topTwoHistory = history?.slice(0, 2) || []
   const actorIds = Array.from(
     new Set(topTwoHistory.map(entry => entry.actorId)),

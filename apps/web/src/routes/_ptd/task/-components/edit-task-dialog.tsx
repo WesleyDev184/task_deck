@@ -215,12 +215,10 @@ export function EditTaskDialog({ task, children }: EditTaskDialogProps) {
               Detalhes da Tarefa
             </FieldSeparator>
 
-            {/* Due Date */}
             <Field>
               <DatePicker prefix='editTaskDueDate' />
             </Field>
 
-            {/* Priority */}
             <Field>
               <FieldLabel htmlFor='priority'>Prioridade</FieldLabel>
               <Select

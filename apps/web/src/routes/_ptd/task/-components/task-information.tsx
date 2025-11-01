@@ -4,6 +4,7 @@ import type { Task } from '@/http/task/dto/task-dto'
 import { TaskPriorityEnum } from '@/http/task/enums/task-priority.enum'
 import { TaskStatusEnum } from '@/http/task/enums/task-status.enum'
 import { ColorPriority, ColorStatus } from '@/utils/color-state'
+import { PRIORITY_LABELS, STATUS_LABELS } from '@/utils/label-convert'
 import { useSuspenseQuery } from '@tanstack/react-query'
 
 type TaskInformationProps = {
@@ -13,20 +14,6 @@ type TaskInformationProps = {
 export function TaskInformation({ task }: TaskInformationProps) {
   const assigneesIds = [...task?.assignees.map(assignee => assignee.userId)]
   const { data: emailMap } = useSuspenseQuery(EmailsQuery(assigneesIds))
-
-  const PRIORITY_LABELS: Record<TaskPriorityEnum, string> = {
-    [TaskPriorityEnum.LOW]: 'Baixa',
-    [TaskPriorityEnum.MEDIUM]: 'Média',
-    [TaskPriorityEnum.HIGH]: 'Alta',
-    [TaskPriorityEnum.URGENT]: 'Urgente',
-  }
-
-  const STATUS_LABELS: Record<TaskStatusEnum, string> = {
-    [TaskStatusEnum.TODO]: 'A FAZER',
-    [TaskStatusEnum.IN_PROGRESS]: 'EM ANDAMENTO',
-    [TaskStatusEnum.REVIEW]: 'REVISÃO',
-    [TaskStatusEnum.DONE]: 'CONCLUÍDO',
-  }
 
   return (
     <div className='col-span-1 overflow-hidden bg-muted'>

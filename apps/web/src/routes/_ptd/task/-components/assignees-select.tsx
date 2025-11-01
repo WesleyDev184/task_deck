@@ -16,10 +16,10 @@ import {
 } from '@/components/ui/popover'
 import { useAuth } from '@/hooks/use-auth'
 import { UsersQuery } from '@/http/auth/auth.query'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/utils'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ChevronsUpDown, X } from 'lucide-react'
-import * as React from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 type AssigneesSelectProps = {
   selectedIds: string[]
@@ -30,19 +30,17 @@ export function AssigneesSelect({
   selectedIds,
   onChange,
 }: AssigneesSelectProps) {
-  const [open, setOpen] = React.useState(false)
-  const [searchTerm, setSearchTerm] = React.useState('')
+  const [open, setOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
 
   const { userId } = useAuth()
 
-  // Reset search term when popover closes
-  React.useEffect(() => {
+  useEffect(() => {
     if (!open) {
       setSearchTerm('')
     }
   }, [open])
 
-  // Fetch users with pagination
   const { data: usersData, isLoading } = useQuery(
     UsersQuery({
       page: 1,
@@ -52,7 +50,6 @@ export function AssigneesSelect({
 
   const users = usersData?.data || []
 
-  // remove current user from the list for selection
   const usersWithoutCurrent = users.filter(user => user.id !== userId)
 
   const handleSelect = (userId: string) => {
@@ -60,15 +57,13 @@ export function AssigneesSelect({
       ? selectedIds.filter(id => id !== userId)
       : [...selectedIds, userId]
     onChange(newIds)
-    // Don't close the popover, let the user make multiple selections
-    // Only close if they click outside
   }
 
   const handleRemove = (userId: string) => {
     onChange(selectedIds.filter(id => id !== userId))
   }
 
-  const filteredUsers = React.useMemo(() => {
+  const filteredUsers = useMemo(() => {
     if (!searchTerm) return usersWithoutCurrent
 
     const lowerSearch = searchTerm.toLowerCase()

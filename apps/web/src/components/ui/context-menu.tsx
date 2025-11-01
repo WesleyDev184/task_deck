@@ -2,7 +2,7 @@ import * as ContextMenuPrimitive from '@radix-ui/react-context-menu'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
 import * as React from 'react'
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/utils'
 
 function ContextMenu({
   ...props
@@ -209,7 +209,7 @@ function ContextMenuSeparator({
   return (
     <ContextMenuPrimitive.Separator
       data-slot='context-menu-separator'
-      className={cn('bg-border -mx-1 my-1 h-px', className)}
+      className={cn('bg-input -mx-1 my-1 h-px', className)}
       {...props}
     />
   )

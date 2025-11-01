@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/hooks/use-auth'
 import { loginSchema, type LoginFormData } from '@/http/auth/dto/auth.dto'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { parseAsBoolean, parseAsString, useQueryState } from 'nuqs'

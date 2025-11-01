@@ -7,7 +7,6 @@ type CommentsSectionProps = {
 }
 
 export function CommentsSection({ comments }: CommentsSectionProps) {
-  // Extrair sem repetições de IDs dos autores dos comentários
   const assigneesIds = Array.from(
     new Set(comments?.map(comment => comment.authorId) || []),
   )

@@ -1,16 +1,10 @@
 import { TaskStatusEnum } from '@/http/task/enums/task-status.enum'
 import { TasksQuery } from '@/http/task/task-query'
 import { ColorStatus } from '@/utils/color-state'
+import { STATUS_LABELS } from '@/utils/label-convert'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { BoardCard } from './board-card'
 import { BoardColumn } from './board-column'
-
-const STATUS_LABELS: Record<TaskStatusEnum, string> = {
-  [TaskStatusEnum.TODO]: 'A FAZER',
-  [TaskStatusEnum.IN_PROGRESS]: 'EM ANDAMENTO',
-  [TaskStatusEnum.REVIEW]: 'REVISÃO',
-  [TaskStatusEnum.DONE]: 'CONCLUÍDO',
-}
 
 interface BoardProps {
   userName: string
