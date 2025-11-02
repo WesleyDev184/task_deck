@@ -2,6 +2,7 @@ import * as zod from 'zod'
 
 const EnvSchema = zod.object({
   VITE_API_URL: zod.string().url(),
+  VITE_WEBSOCKET_URL: zod.string().url(),
 })
 
 type Env = zod.infer<typeof EnvSchema>

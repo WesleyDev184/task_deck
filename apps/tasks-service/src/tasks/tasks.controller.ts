@@ -16,9 +16,11 @@ export class TasksController {
 
   @MessagePattern('find-all-tasks')
   async findAll(@Payload() payload: FindAllTasksPayload) {
+    console.log('User ID in findAll:', payload)
     return await this.tasksService.findAll(
       payload.page || 1,
       payload.size || 10,
+      payload.userId,
     )
   }
 

@@ -52,3 +52,14 @@ export const updateTaskDtoSchema = z.object({
 })
 
 export type UpdateTaskDto = z.infer<typeof updateTaskDtoSchema>
+
+export const createTaskDtoSchema = z.object({
+  title: z.string().min(3),
+  description: z.string(),
+  dueAt: z.date(),
+  priority: z.nativeEnum(TaskPriorityEnum),
+  status: z.nativeEnum(TaskStatusEnum),
+  assigneeIds: z.array(z.string().uuid()),
+})
+
+export type CreateTaskDto = z.infer<typeof createTaskDtoSchema>

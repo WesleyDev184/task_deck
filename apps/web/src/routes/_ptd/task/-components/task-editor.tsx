@@ -92,7 +92,10 @@ export function TaskEditor({ content, title, taskId }: TaskEditorProps) {
 
   return (
     <div className='border rounded-lg overflow-hidden'>
-      <BlockNoteView editor={editor} theme={theme ? 'dark' : 'light'} />
+      <BlockNoteView
+        editor={editor}
+        theme={theme === 'dark' ? 'dark' : 'light'}
+      />
     </div>
   )
 }

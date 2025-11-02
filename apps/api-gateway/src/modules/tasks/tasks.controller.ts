@@ -149,12 +149,14 @@ export class TasksController {
       },
     },
   })
-  async findAll(@Query() paginationDto: PaginationDto) {
+  async findAll(@Query() paginationDto: PaginationDto, @Request() req: any) {
+    const userId = req.user?.id || 'system'
     const result = await lastValueFrom(
       this.tasksService
         .send('find-all-tasks', {
           page: paginationDto.page || 1,
           size: paginationDto.size || 10,
+          userId,
         })
         .pipe(
           catchError(error => {

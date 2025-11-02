@@ -68,10 +68,10 @@ export class TaskCommentsService {
       this.notificationsClient.emit(
         'create.notification',
         new CreateNotificationDto(
-          'Task Updated',
+          'Novo Comentário na Tarefa',
           taskId,
-          `The task "${task.title}" has been updated.`,
-          NotificationCategoryEnum.ASSIGNMENT,
+          `A tarefa ${task.title} teve um novo comentário.`,
+          NotificationCategoryEnum.NEW_COMMENT,
           assigneeIds,
         ),
       )

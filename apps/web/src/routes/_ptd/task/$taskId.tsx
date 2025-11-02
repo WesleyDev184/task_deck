@@ -65,7 +65,7 @@ function RouteComponent() {
                 <RecentHistory history={task.history} />
 
                 {/* Comments Section */}
-                <CommentsSection comments={task.comments} />
+                <CommentsSection comments={task.comments} taskId={task.id} />
               </div>
             </ScrollArea>
           </div>

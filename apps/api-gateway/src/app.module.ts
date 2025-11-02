@@ -9,7 +9,7 @@ import {
   TASKS_SERVICE_NAME,
   TASKS_SERVICE_QUEUE,
 } from '@repo/consts'
-import { HealthController } from './health/health.controller'
+import { HealthController } from './modules/health/health.controller'
 import { AuthController } from './modules/auth/auth.controller'
 import { TasksController } from './modules/tasks/tasks.controller'
 

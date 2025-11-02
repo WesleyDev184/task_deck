@@ -1,15 +1,9 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { TaskStatusEnum } from '@/http/task/enums/task-status.enum'
-import { ColorStatus } from '@/utils/color-state'
+import { STATUS_COLORS } from '@/utils/color-state'
+import { STATUS_LABELS } from '@/utils/label-convert'
 import { BoardCardSkeleton } from './board-card-skeleton'
 import { BoardColumn } from './board-column'
-
-const STATUS_LABELS: Record<TaskStatusEnum, string> = {
-  [TaskStatusEnum.TODO]: 'A FAZER',
-  [TaskStatusEnum.IN_PROGRESS]: 'EM ANDAMENTO',
-  [TaskStatusEnum.REVIEW]: 'REVISÃO',
-  [TaskStatusEnum.DONE]: 'CONCLUÍDO',
-}
 
 export function BoardSkeleton() {
   const columns = Object.values(TaskStatusEnum).map(status => ({
@@ -34,7 +28,8 @@ export function BoardSkeleton() {
           <BoardColumn
             key={column.key}
             label={column.label}
-            colorDot={ColorStatus(column.key as TaskStatusEnum)}
+            id={column.key as TaskStatusEnum}
+            colorDot={STATUS_COLORS[column.key as TaskStatusEnum]}
             count={0}
           >
             {[0, 1, 2, 3].map(index => (

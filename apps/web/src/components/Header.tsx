@@ -2,6 +2,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { Link } from '@tanstack/react-router'
 import AuthDropdown from './auth-dropdpwn'
 import { ModeToggle } from './mode-toggle'
+import { Notifications } from './notifications'
 
 export default function Header() {
   const { user } = useAuth()
@@ -22,6 +23,7 @@ export default function Header() {
       </nav>
       <div className='flex items-center justify-center gap-2'>
         <ModeToggle />
+        <Notifications />
         <AuthDropdown
           user={{
             id: user?.id || '1',

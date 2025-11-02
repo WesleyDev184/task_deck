@@ -3,8 +3,9 @@ import { EmailsQuery } from '@/http/auth/auth.query'
 import type { Task } from '@/http/task/dto/task-dto'
 import { TaskPriorityEnum } from '@/http/task/enums/task-priority.enum'
 import { TaskStatusEnum } from '@/http/task/enums/task-status.enum'
-import { ColorPriority, ColorStatus } from '@/utils/color-state'
+import { PRIORITY_COLORS, STATUS_COLORS } from '@/utils/color-state'
 import { PRIORITY_LABELS, STATUS_LABELS } from '@/utils/label-convert'
+import { cn } from '@/utils/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 
 type TaskInformationProps = {
@@ -28,9 +29,7 @@ export function TaskInformation({ task }: TaskInformationProps) {
         <div>
           <h3 className='font-semibold mb-2'>Status</h3>
           <div
-            className={`text-sm w-max px-2 py-0.5 rounded-md font-medium ${ColorStatus(
-              task.status as TaskStatusEnum,
-            )}`}
+            className={`text-sm w-max px-2 py-0.5 rounded-md font-medium ${STATUS_COLORS[task.status as TaskStatusEnum]}`}
           >
             {STATUS_LABELS[task.status as TaskStatusEnum]}
           </div>
@@ -40,9 +39,7 @@ export function TaskInformation({ task }: TaskInformationProps) {
         <div>
           <h3 className='font-semibold mb-2'>Priority</h3>
           <div
-            className={`text-sm w-max px-2 py-0.5 rounded-md font-medium ${ColorPriority(
-              task.priority as TaskPriorityEnum,
-            )}`}
+            className={`text-sm w-max px-2 py-0.5 rounded-md font-medium ${PRIORITY_COLORS[task.priority as TaskPriorityEnum]}`}
           >
             {PRIORITY_LABELS[task.priority as TaskPriorityEnum]}
           </div>
@@ -50,8 +47,17 @@ export function TaskInformation({ task }: TaskInformationProps) {
 
         {/* Due Date */}
         <div>
-          <h3 className='font-semibold mb-2'>Expira em</h3>
-          <p className='text-sm text-muted-foreground'>
+          <h3 className='font-semibold mb-2'>
+            {new Date(task.dueAt) < new Date() ? 'Expirada em' : 'Expira em'}
+          </h3>
+          <p
+            className={cn(
+              'text-sm',
+              new Date(task.dueAt) < new Date()
+                ? 'text-destructive'
+                : 'text-muted-foreground',
+            )}
+          >
             {new Date(task.dueAt).toLocaleDateString('pt-BR', {
               year: 'numeric',
               month: 'long',

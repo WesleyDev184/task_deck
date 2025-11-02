@@ -6,7 +6,7 @@ import {
 import { toast } from 'sonner'
 import { AxiosInstance } from '../axios-instance'
 import type { PaginatedResponseDto, PaginationDto } from '../generics'
-import type { Task, UpdateTaskDto } from './dto/task-dto'
+import type { CreateTaskDto, Task, UpdateTaskDto } from './dto/task-dto'
 
 export function TasksQuery(pagination: PaginationDto) {
   return queryOptions<PaginatedResponseDto<Task>>({
@@ -54,22 +54,96 @@ export function useDeleteTaskMutation() {
   })
 }
 
+// cria a task
+export function useCreateTaskMutation() {
+  return useMutation<void, Error, { data: CreateTaskDto }>({
+    mutationFn: async ({ data }) => {
+      await AxiosInstance.post('/tasks', data)
+    },
+    onSuccess: () => {
+      toast.success('Tarefa criada com sucesso!')
+    },
+  })
+}
+
 // atualiza a task
 export function useUpdateTaskMutation() {
   const queryClient = useQueryClient()
 
-  return useMutation<void, Error, { id: string; data: UpdateTaskDto }>({
-    mutationFn: async ({ id, data }) => {
-      await AxiosInstance.patch(`/tasks/${id}`, data)
-    },
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({
-        queryKey: ['task', id],
-      })
+  type Context = {
+    previousTasks: PaginatedResponseDto<Task> | undefined
+    previousTask: Task | undefined
+  }
 
-      queryClient.invalidateQueries({
-        queryKey: ['tasks'],
-      })
+  return useMutation<void, Error, { id: string; data: UpdateTaskDto }, Context>(
+    {
+      mutationFn: async ({ id, data }) => {
+        await AxiosInstance.patch(`/tasks/${id}`, data)
+      },
+      onMutate: async ({ id, data }) => {
+        await queryClient.cancelQueries({
+          queryKey: ['tasks'],
+        })
+        await queryClient.cancelQueries({
+          queryKey: ['task', id],
+        })
+
+        const previousTasks = queryClient.getQueryData<
+          PaginatedResponseDto<Task>
+        >(['tasks'])
+        const previousTask = queryClient.getQueryData<Task>(['task', id])
+
+        queryClient.setQueryData(['task', id], (old: Task | undefined) => {
+          if (!old) return old
+          return {
+            ...old,
+            ...data,
+            updatedAt: new Date(),
+          }
+        })
+
+        queryClient.setQueryData(
+          ['tasks'],
+          (old: PaginatedResponseDto<Task> | undefined) => {
+            if (!old) return old
+            return {
+              ...old,
+              data: old.data.map(task =>
+                task.id === id
+                  ? {
+                      ...task,
+                      ...data,
+                      updatedAt: new Date(),
+                    }
+                  : task,
+              ),
+            }
+          },
+        )
+
+        return { previousTasks, previousTask }
+      },
+
+      onError: (_, { id }, context) => {
+        if (context?.previousTasks) {
+          queryClient.setQueryData(['tasks'], context.previousTasks)
+        }
+        if (context?.previousTask) {
+          queryClient.setQueryData(['task', id], context.previousTask)
+        }
+
+        toast.error('Erro ao atualizar tarefa. Tente novamente.')
+      },
+
+      onSuccess: (_, { id }) => {
+        queryClient.invalidateQueries({
+          queryKey: ['task', id],
+        })
+
+        queryClient.invalidateQueries({
+          queryKey: ['tasks'],
+        })
+      },
     },
-  })
+  )
 }

@@ -2,6 +2,7 @@
 
 import { ChevronDownIcon } from 'lucide-react'
 import { useQueryState } from 'nuqs'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -15,10 +16,20 @@ import {
 interface DatePickerProps {
   prefix?: string
   label?: string
+  /** Controlled date value (optional) */
+  value?: Date | null
+  /** Callback when date changes (optional) */
+  onChange?: (date: Date | null) => void
+  /** Use query state for persistence (default: true) */
+  useQueryState?: boolean
 }
 
 export function DatePicker(props: DatePickerProps) {
-  const [open, setOpen] = useQueryState(
+  const shouldUseQueryState = props.useQueryState !== false
+  const [localOpen, setLocalOpen] = useState(false)
+
+  // Query state management (for persistence)
+  const [queryOpen, setQueryOpen] = useQueryState(
     `${props.prefix ? `${props.prefix}-` : ''}open`,
     {
       defaultValue: false,
@@ -26,7 +37,8 @@ export function DatePicker(props: DatePickerProps) {
       serialize: value => (value ? 'true' : 'false'),
     },
   )
-  const [date, setDate] = useQueryState(
+
+  const [queryDate, setQueryDate] = useQueryState(
     `${props.prefix ? `${props.prefix}-` : ''}date`,
     {
       defaultValue: null,
@@ -34,6 +46,21 @@ export function DatePicker(props: DatePickerProps) {
       serialize: value => (value ? value.toISOString() : ''),
     },
   )
+
+  // Determine which state to use
+  const open = shouldUseQueryState ? queryOpen : localOpen
+  const setOpen = shouldUseQueryState ? setQueryOpen : setLocalOpen
+  const date = props.value !== undefined ? props.value : queryDate
+
+  const handleDateSelect = (selectedDate: Date | null) => {
+    if (shouldUseQueryState) {
+      setQueryDate(selectedDate)
+    }
+    if (props.onChange) {
+      props.onChange(selectedDate)
+    }
+    setOpen(false)
+  }
 
   return (
     <div className='flex flex-col gap-3 w-full'>
@@ -55,11 +82,9 @@ export function DatePicker(props: DatePickerProps) {
           <Calendar
             mode='single'
             selected={date || undefined}
+            required
             captionLayout='dropdown'
-            onSelect={selectedDate => {
-              setDate(selectedDate || null)
-              setOpen(false)
-            }}
+            onSelect={handleDateSelect}
           />
         </PopoverContent>
       </Popover>

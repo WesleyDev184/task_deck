@@ -45,10 +45,14 @@ export class FindAllTasksPayload {
   @IsNumber()
   @IsOptional()
   size?: number;
+  @IsNotEmpty()
+  @IsUUID()
+  userId: string;
 
-  constructor(paginationDto: PaginationDto) {
+  constructor(paginationDto: PaginationDto, userId: string) {
     this.page = paginationDto.page;
     this.size = paginationDto.size;
+    this.userId = userId;
   }
 }
 

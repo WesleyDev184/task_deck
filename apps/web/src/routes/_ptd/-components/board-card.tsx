@@ -17,9 +17,10 @@ import {
   useDeleteTaskMutation,
   useUpdateTaskMutation,
 } from '@/http/task/task-query'
-import { ColorPriority, ColorStatus } from '@/utils/color-state'
+import { PRIORITY_COLORS, STATUS_COLORS } from '@/utils/color-state'
 import { PRIORITY_LABELS, STATUS_LABELS } from '@/utils/label-convert'
 import { cn } from '@/utils/utils'
+import { useDraggable } from '@dnd-kit/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChartBarIncreasingIcon, Pen, SwatchBook, Trash } from 'lucide-react'
@@ -29,8 +30,16 @@ interface BoardCardProps {
 }
 
 export function BoardCard({ task }: BoardCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    isDragging: isNodeDragging,
+  } = useDraggable({
+    id: task.id,
+  })
   const priority = task.priority as TaskPriorityEnum
-  const priorityColor = ColorPriority(priority)
+  const priorityColor = PRIORITY_COLORS[priority]
   const priorityLabel = PRIORITY_LABELS[priority]
   const deleteTaskMutation = useDeleteTaskMutation()
   const updateTaskMutation = useUpdateTaskMutation()
@@ -53,7 +62,17 @@ export function BoardCard({ task }: BoardCardProps) {
     <ContextMenu>
       <ContextMenuTrigger>
         <Link to={'/task/$taskId'} params={{ taskId: task.id }}>
-          <div className='bg-card rounded-lg p-3 shadow hover:shadow-md transition-all duration-200 border border-border hover:border-ring cursor-grab active:cursor-grabbing group'>
+          <div
+            ref={setNodeRef}
+            {...listeners}
+            {...attributes}
+            className={cn(
+              'bg-card rounded-lg p-3 shadow border',
+              isNodeDragging
+                ? 'invisible' // Torna invisível durante o drag (o DragOverlay mostra)
+                : 'border-border hover:shadow-md hover:border-ring cursor-grab active:cursor-grabbing',
+            )}
+          >
             <h3 className='font-semibold text-sm mb-2 line-clamp-2 text-foreground'>
               {task.title}
             </h3>
@@ -108,7 +127,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorStatus(TaskStatusEnum.TODO),
+                  STATUS_COLORS[TaskStatusEnum.TODO],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -120,7 +139,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorStatus(TaskStatusEnum.IN_PROGRESS),
+                  STATUS_COLORS[TaskStatusEnum.IN_PROGRESS],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -132,7 +151,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorStatus(TaskStatusEnum.REVIEW),
+                  STATUS_COLORS[TaskStatusEnum.REVIEW],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -144,7 +163,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorStatus(TaskStatusEnum.DONE),
+                  STATUS_COLORS[TaskStatusEnum.DONE],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -164,7 +183,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorPriority(TaskPriorityEnum.LOW),
+                  PRIORITY_COLORS[TaskPriorityEnum.LOW],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -176,7 +195,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorPriority(TaskPriorityEnum.MEDIUM),
+                  PRIORITY_COLORS[TaskPriorityEnum.MEDIUM],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -188,7 +207,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorPriority(TaskPriorityEnum.HIGH),
+                  PRIORITY_COLORS[TaskPriorityEnum.HIGH],
                   'h-3 w-3 rounded-full',
                 )}
               />
@@ -200,7 +219,7 @@ export function BoardCard({ task }: BoardCardProps) {
             >
               <div
                 className={cn(
-                  ColorPriority(TaskPriorityEnum.URGENT),
+                  PRIORITY_COLORS[TaskPriorityEnum.URGENT],
                   'h-3 w-3 rounded-full',
                 )}
               />

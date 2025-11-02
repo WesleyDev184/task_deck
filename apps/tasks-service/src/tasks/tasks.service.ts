@@ -84,9 +84,9 @@ export class TasksService {
       this.notificationsClient.emit(
         'create.notification',
         new CreateNotificationDto(
-          'Task Created',
+          'Nova Tarefa',
           savedTask.id,
-          `The task "${task.title}" has been updated.`,
+          `A tarefa ${savedTask.title} foi criada.`,
           NotificationCategoryEnum.ASSIGNMENT,
           assigneeIds ? [userId, ...assigneeIds] : [],
         ),
@@ -99,13 +99,19 @@ export class TasksService {
   async findAll(
     page: number = 1,
     size: number = 10,
+    userId: string,
   ): Promise<PaginatedResponseDto<Task>> {
-    const [data, total] = await this.tasksRepository.findAndCount({
-      relations: ['assignees'],
-      order: { createdAt: 'DESC' },
-      skip: (page - 1) * size,
-      take: size,
-    })
+    // Buscar tarefas onde o usuário é criador OU um dos assignees
+    const query = this.tasksRepository
+      .createQueryBuilder('task')
+      .leftJoinAndSelect('task.assignees', 'assignees')
+      .where('task.createdBy = :userId', { userId })
+      .orWhere('assignees.userId = :userId', { userId })
+      .orderBy('task.createdAt', 'DESC')
+      .skip((page - 1) * size)
+      .take(size)
+
+    const [data, total] = await query.getManyAndCount()
 
     return new PaginatedResponseDto(data, page, size, total)
   }
@@ -223,14 +229,61 @@ export class TasksService {
 
       await manager.save(task)
 
-      // Atualizar assignees
-      if (assigneeIds !== undefined && assigneeIds.length > 0) {
-        await this.taskAssigneeService.updateAssigneesWithManager(
-          manager,
-          id,
-          assigneeIds,
-        )
+      // Atualizar assignees se fornecidos
+      if (
+        updateTaskDto.assigneeIds !== undefined &&
+        updateTaskDto.assigneeIds.length > 0
+      ) {
+        if (assigneeIds.length > 0) {
+          await this.taskAssigneeService.updateAssigneesWithManager(
+            manager,
+            id,
+            assigneeIds,
+          )
+        }
         changes['assignees'] = { updated: true }
+      }
+
+      // Determinar qual notificação emitir
+      let hasStatusChange = changes['status'] !== undefined
+      let hasAssigneeChange = changes['assignees'] !== undefined
+
+      if (hasAssigneeChange) {
+        // Assignees foram alterados - prioridade 1
+        this.notificationsClient.emit(
+          'create.notification',
+          new CreateNotificationDto(
+            'Assignees Atualizados',
+            task.id,
+            `A tarefa ${task.title} teve seus assignees atualizados.`,
+            NotificationCategoryEnum.ASSIGNMENT,
+            assigneeIds.length > 0 ? [userId, ...assigneeIds] : [userId],
+          ),
+        )
+      } else if (hasStatusChange) {
+        // Status foi alterado - prioridade 2
+        this.notificationsClient.emit(
+          'create.notification',
+          new CreateNotificationDto(
+            `Tarefa movida para ${task.status}`,
+            task.id,
+            `A tarefa ${task.title} teve seu status alterado para ${task.status}.`,
+            NotificationCategoryEnum.CHANGE_STATUS,
+            [userId, ...assigneeIds],
+          ),
+        )
+      } else {
+        // Nenhuma mudança especial - notificação genérica
+        this.notificationsClient.emit(
+          'create.notification',
+          new CreateNotificationDto(
+            'Tarefa Atualizada',
+            task.id,
+            `A tarefa ${task.title} foi atualizada.`,
+            NotificationCategoryEnum.GENERAL_UPDATE,
+            [userId, ...assigneeIds],
+          ),
+        )
       }
 
       // Registrar histórico
@@ -241,20 +294,6 @@ export class TasksService {
           userId,
           'Task updated',
           changes,
-        )
-      }
-
-      if (updateTaskDto.content === undefined) {
-        // Publicar evento (fora da transação)
-        this.notificationsClient.emit(
-          'create.notification',
-          new CreateNotificationDto(
-            'Task Updated',
-            task.id,
-            `The task "${task.title}" has been updated.`,
-            NotificationCategoryEnum.ASSIGNMENT,
-            assigneeIds ? [userId, ...assigneeIds] : [],
-          ),
         )
       }
 

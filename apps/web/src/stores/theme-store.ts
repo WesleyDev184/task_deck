@@ -2,9 +2,10 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 type Theme = 'dark' | 'light' | 'system'
+type ResolvedTheme = 'dark' | 'light'
 
 interface ThemeState {
-  theme: Theme
+  theme: ResolvedTheme
   setTheme: (theme: Theme) => void
 }
 
@@ -26,10 +27,11 @@ function applyTheme(theme: Theme) {
 export const useThemeStore = create<ThemeState>()(
   persist(
     set => ({
-      theme: 'system',
+      theme: getInitialTheme(),
       setTheme: (theme: Theme) => {
+        const resolvedTheme = theme === 'system' ? getSystemTheme() : theme
         applyTheme(theme)
-        set({ theme })
+        set({ theme: resolvedTheme })
       },
     }),
     {
@@ -43,3 +45,13 @@ export const useThemeStore = create<ThemeState>()(
     },
   ),
 )
+
+function getSystemTheme(): 'dark' | 'light' {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
+}
+
+function getInitialTheme(): 'dark' | 'light' {
+  return getSystemTheme()
+}

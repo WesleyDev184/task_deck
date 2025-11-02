@@ -38,7 +38,7 @@ import { parseAsBoolean, useQueryState } from 'nuqs'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import { AssigneesSelect } from './assignees-select'
+import { AssigneesSelect } from '../../-components/assignees-select'
 
 type EditTaskDialogProps = {
   task: Task
@@ -50,7 +50,6 @@ export function EditTaskDialog({ task, children }: EditTaskDialogProps) {
     'editTaskOpen',
     parseAsBoolean.withDefault(false),
   )
-  const [dueDateQuery, setDueDateQuery] = useQueryState('editTaskDueDate-date')
 
   const updateTaskMutation = useUpdateTaskMutation()
 
@@ -87,19 +86,8 @@ export function EditTaskDialog({ task, children }: EditTaskDialogProps) {
           task.status as unknown as (typeof TaskStatusEnum)[keyof typeof TaskStatusEnum],
         assigneeIds: task.assignees.map(a => a.userId),
       })
-
-      setDueDateQuery(task.dueAt ? new Date(task.dueAt).toISOString() : null)
     }
-  }, [open, task, reset, setDueDateQuery])
-
-  useEffect(() => {
-    if (dueDateQuery) {
-      const date = new Date(dueDateQuery)
-      setValue('dueAt', date)
-    } else {
-      setValue('dueAt', undefined)
-    }
-  }, [dueDateQuery, setValue])
+  }, [open, task, reset])
 
   const getChangedFields = (data: UpdateTaskDto): Partial<UpdateTaskDto> => {
     const changed: Partial<UpdateTaskDto> = {}
@@ -154,7 +142,6 @@ export function EditTaskDialog({ task, children }: EditTaskDialogProps) {
         data: changedFields as UpdateTaskDto,
       })
       toast.success('Tarefa atualizada com sucesso!')
-      await setDueDateQuery(null)
       await setOpen(false)
     } catch (error) {
       toast.error('Erro ao atualizar tarefa')
@@ -216,7 +203,12 @@ export function EditTaskDialog({ task, children }: EditTaskDialogProps) {
             </FieldSeparator>
 
             <Field>
-              <DatePicker prefix='editTaskDueDate' />
+              <DatePicker
+                prefix='editTaskDueDate'
+                value={watch('dueAt')}
+                onChange={date => setValue('dueAt', date ?? undefined)}
+                useQueryState={false}
+              />
             </Field>
 
             <Field>
