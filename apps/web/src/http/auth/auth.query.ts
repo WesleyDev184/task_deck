@@ -87,7 +87,6 @@ export function EmailsQuery(userIds: string[]) {
           userIds,
         },
       )
-      // Criar um mapa de userId -> email mantendo a ordem
       const emailMap: Record<string, string> = {}
       userIds.forEach((userId, index) => {
         emailMap[userId] = response.data.emails[index]

@@ -69,7 +69,7 @@ export function BoardCard({ task }: BoardCardProps) {
             className={cn(
               'bg-card rounded-lg p-3 shadow border',
               isNodeDragging
-                ? 'invisible' // Torna invisível durante o drag (o DragOverlay mostra)
+                ? 'invisible'
                 : 'border-border hover:shadow-md hover:border-ring cursor-grab active:cursor-grabbing',
             )}
           >

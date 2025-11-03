@@ -1,15 +1,12 @@
-import { getEnv } from '@/utils/env-manager'
+import { AxiosInstance } from '@/http/axios-instance'
 import { queryOptions } from '@tanstack/react-query'
-import axios from 'axios'
 import type { HealthResponse } from './dto/health.dto'
 
 export function HealthServiceQuery() {
   return queryOptions<HealthResponse>({
     queryKey: ['health'],
     queryFn: async () => {
-      const response = await axios.get<HealthResponse>(
-        `${getEnv().VITE_API_URL}/health`,
-      )
+      const response = await AxiosInstance.get<HealthResponse>('/health')
       return response.data
     },
   })

@@ -5,6 +5,10 @@ import type { AuthResponse } from './auth/dto/auth.dto'
 
 export const AxiosInstance = axios.create({
   baseURL: getEnv().VITE_API_URL,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 })
 
 AxiosInstance.interceptors.request.use(
@@ -35,13 +39,11 @@ AxiosInstance.interceptors.response.use(
         const refreshToken = state.refreshToken
         const accessToken = state.accessToken
 
-        // Valida se refresh token existe
         if (!refreshToken) {
           state.logout()
           return Promise.reject(error)
         }
 
-        // Evita fazer refresh se não há accessToken válido
         if (!accessToken) {
           state.logout()
           return Promise.reject(error)

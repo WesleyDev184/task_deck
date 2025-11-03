@@ -23,13 +23,11 @@ export const useAuth = () => {
   const refreshMutation = useRefreshTokenMutation()
   const registerMutation = useRegisterMutation()
 
-  // Só ativa a query se userId e accessToken existem
   const { data: fetchedUser, refetch: refetchUser } = useQuery({
     ...UserQuery(userId),
     enabled: !!userId && !!accessToken,
   })
 
-  // Sincroniza o usuário quando for buscado
   useEffect(() => {
     if (fetchedUser) {
       setUser(fetchedUser)

@@ -13,7 +13,14 @@ import reportWebVitals from './reportWebVitals.ts'
 import './styles.css'
 
 // Create a new router instance
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      refetchOnWindowFocus: false,
+    },
+  },
+})
 
 const router = createRouter({
   routeTree,

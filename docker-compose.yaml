@@ -7,11 +7,12 @@ services:
     build:
       context: .
       dockerfile: ./apps/web/Dockerfile
-      target: development
     ports:
       - "3000:3000"
     environment:
       - NODE_ENV=development
+      - VITE_API_URL=http://localhost:3001/api
+      - VITE_WEBSOCKET_URL=ws://localhost:3004
     networks:
       - challenge-network
     command: npm run dev -- --host 0.0.0.0
@@ -22,7 +23,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/api-gateway/Dockerfile
-      target: development
     ports:
       - "3001:3001"
     volumes:
@@ -33,6 +33,7 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3001
+      - RMQ_SERVICE_URL=amqp://admin:admin@rabbitmq:5672
     depends_on:
       db:
         condition: service_started
@@ -47,9 +48,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/auth-service/Dockerfile
-      target: development
-    ports:
-      - "3002:3002"
     volumes:
       - .:/app
       - ./packages:/app/packages
@@ -57,12 +55,14 @@ services:
       - /app/apps/auth-service/node_modules
     environment:
       - NODE_ENV=development
-      - PORT=3002
       - DB_HOST=db
       - DB_PORT=5432
       - DB_USERNAME=postgres
       - DB_PASSWORD=password
       - DB_NAME=challenge_db
+      - DB_SCHEMA=auth_service
+      - JWT_SECRET=cmhinvv760001206gbiowlq9d
+      - RMQ_SERVICE_URL=amqp://admin:admin@rabbitmq:5672
     depends_on:
       db:
         condition: service_started
@@ -77,9 +77,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/tasks-service/Dockerfile
-      target: development
-    ports:
-      - "3003:3003"
     volumes:
       - .:/app
       - ./packages:/app/packages
@@ -87,7 +84,13 @@ services:
       - /app/apps/tasks-service/node_modules
     environment:
       - NODE_ENV=development
-      - PORT=3003
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=password
+      - DB_NAME=challenge_db
+      - DB_SCHEMA=task_service
+      - RMQ_SERVICE_URL=amqp://admin:admin@rabbitmq:5672
     depends_on:
       db:
         condition: service_started
@@ -102,7 +105,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/notifications-service/Dockerfile
-      target: development
     ports:
       - "3004:3004"
     volumes:
@@ -113,6 +115,13 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3004
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=password
+      - DB_NAME=challenge_db
+      - DB_SCHEMA=notification_service
+      - RMQ_SERVICE_URL=amqp://admin:admin@rabbitmq:5672
     depends_on:
       db:
         condition: service_started

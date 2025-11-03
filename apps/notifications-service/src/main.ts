@@ -17,7 +17,9 @@ async function bootstrap() {
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.RMQ,
     options: {
-      urls: ['amqp://admin:admin@localhost:5672'],
+      urls: [
+        process.env.RMQ_SERVICE_URL || 'amqp://admin:admin@localhost:5672',
+      ],
       queue: NOTIFICATIONS_SERVICE_QUEUE,
       queueOptions: {
         durable: true,
