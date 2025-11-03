@@ -106,7 +106,7 @@ Fluxo de Comunicação:
 
 **Stack Utilizada:**
 
-- React 18 com Vite
+- React com Vite
 - TanStack Router para roteamento
 - shadcn/ui + Tailwind CSS para UI
 - Zustand (gerenciamento de estado)
