@@ -1,14 +1,12 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Toaster } from '@/components/ui/sonner'
 import { HealthServiceQuery } from '@/http/health/health.query'
-import { TanStackDevtools } from '@tanstack/react-devtools'
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
 } from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { AlertCircle } from 'lucide-react'
 
 export const Route = createRootRouteWithContext<{
@@ -49,17 +47,6 @@ function RootComponent() {
           </Alert>
         </div>
       )}
-      <TanStackDevtools
-        config={{
-          position: 'bottom-right',
-        }}
-        plugins={[
-          {
-            name: 'Tanstack Router',
-            render: <TanStackRouterDevtoolsPanel />,
-          },
-        ]}
-      />
     </>
   )
 }

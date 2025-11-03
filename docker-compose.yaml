@@ -10,7 +10,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - VITE_API_URL=http://localhost:3001/api
       - VITE_WEBSOCKET_URL=ws://localhost:3004
     networks:

@@ -30,6 +30,7 @@
     "rxjs": "^7.8.1",
     "typeorm": "^0.3.27",
     "@repo/types": "workspace:*",
+    "dotenv": "^16.4.5",
     "@repo/logger": "workspace:*"
   },
   "devDependencies": {

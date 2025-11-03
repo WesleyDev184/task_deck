@@ -21,14 +21,16 @@
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/swagger": "^11.2.1",
     "@nestjs/terminus": "^11.0.0",
+    "@nestjs/throttler": "^6.4.0",
     "@repo/consts": "workspace:*",
+    "@repo/logger": "workspace:*",
     "@repo/types": "workspace:*",
     "@scalar/nestjs-api-reference": "^1.0.5",
     "amqp-connection-manager": "^5.0.0",
     "amqplib": "^0.10.9",
+    "dotenv": "^16.4.5",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.1",
-    "@repo/logger": "workspace:*"
+    "rxjs": "^7.8.1"
   },
   "devDependencies": {
     "@jest/globals": "^29.7.0",

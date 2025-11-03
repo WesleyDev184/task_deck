@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common'
+import { APP_GUARD } from '@nestjs/core'
 import { ClientsModule, Transport } from '@nestjs/microservices'
 import { TerminusModule } from '@nestjs/terminus'
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import {
   AUTH_SERVICE_NAME,
   AUTH_SERVICE_QUEUE,
@@ -16,6 +18,12 @@ import { TasksController } from './modules/tasks/tasks.controller'
 @Module({
   imports: [
     TerminusModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl: 1000, // 1 segundo em milissegundos
+        limit: 10, // 10 requisições
+      },
+    ]),
     ClientsModule.register([
       {
         name: AUTH_SERVICE_NAME,
@@ -59,6 +67,11 @@ import { TasksController } from './modules/tasks/tasks.controller'
     ]),
   ],
   controllers: [AuthController, TasksController, HealthController],
-  providers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}
