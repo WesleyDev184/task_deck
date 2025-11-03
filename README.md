@@ -963,3 +963,10 @@ enum NotificationCategoryEnum {
   - Volumes do Docker mapeados para sincronizar código
 - **DevTools**: TanStack Router DevTools e React Query DevTools no frontend
 - **Type Generation**: TanStack Router auto-gera `routeTree.gen.ts`
+
+## Informações de Contato
+
+* **Portfólio:** [**wadev.com.br**](https://www.wadev.com.br)
+* **Email:** [**wa.wesley01@gmail.com**](mailto:wa.wesley01@gmail.com)
+* **LinkedIn:** [www.linkedin.com/in/wesleyantonio](https://www.linkedin.com/in/wesleyantonio/)
+* **GitHub:** [https://github.com/WesleyDev184](https://github.com/WesleyDev184)
