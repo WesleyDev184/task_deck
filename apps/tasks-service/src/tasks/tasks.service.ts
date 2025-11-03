@@ -100,13 +100,27 @@ export class TasksService {
     page: number = 1,
     size: number = 10,
     userId: string,
+    search?: string,
   ): Promise<PaginatedResponseDto<Task>> {
     // Buscar tarefas onde o usuário é criador OU um dos assignees
     const query = this.tasksRepository
       .createQueryBuilder('task')
       .leftJoinAndSelect('task.assignees', 'assignees')
-      .where('task.createdBy = :userId', { userId })
-      .orWhere('assignees.userId = :userId', { userId })
+      .where('(task.createdBy = :userId OR assignees.userId = :userId)', {
+        userId,
+      })
+
+    // Adicionar filtro de search se fornecido
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim()}%`
+      query.andWhere(
+        '(task.title ILIKE :search OR task.description ILIKE :search)',
+        { search: searchTerm },
+      )
+    }
+
+    query
+      .distinct(true)
       .orderBy('task.createdAt', 'DESC')
       .skip((page - 1) * size)
       .take(size)

@@ -44,6 +44,12 @@ export class TasksController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Listar todas as tarefas com paginação' })
   @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Termo de busca para filtrar tarefas',
+  })
+  @ApiQuery({
     name: 'page',
     required: false,
     type: Number,
@@ -151,12 +157,15 @@ export class TasksController {
   })
   async findAll(@Query() paginationDto: PaginationDto, @Request() req: any) {
     const userId = req.user?.id || 'system'
+    const page = Number(paginationDto.page) || 1
+    const size = Number(paginationDto.size) || 10
     const result = await lastValueFrom(
       this.tasksService
         .send('find-all-tasks', {
-          page: paginationDto.page || 1,
-          size: paginationDto.size || 10,
+          page,
+          size,
           userId,
+          search: paginationDto.search,
         })
         .pipe(
           catchError(error => {
@@ -1043,12 +1052,14 @@ export class TasksController {
     @Param('id') taskId: string,
     @Query() paginationDto: PaginationDto,
   ) {
+    const page = Number(paginationDto.page) || 1
+    const size = Number(paginationDto.size) || 10
     const result = await lastValueFrom(
       this.tasksService
         .send('get-task-comments', {
           taskId,
-          page: paginationDto.page || 1,
-          size: paginationDto.size || 10,
+          page,
+          size,
         })
         .pipe(
           catchError(error => {

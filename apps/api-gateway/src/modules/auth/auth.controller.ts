@@ -23,8 +23,8 @@ import {
 import { AUTH_SERVICE_NAME } from '@repo/consts'
 import {
   CreateUserDto,
-  FindAllUsersPayload,
   LoginDto,
+  PaginationDto,
   UpdateUserDto,
 } from '@repo/types'
 import { catchError, lastValueFrom, throwError } from 'rxjs'
@@ -331,7 +331,11 @@ export class AuthController {
     @Query('size') size: number = 10,
     @Query('search') search?: string,
   ) {
-    const payload: FindAllUsersPayload = { page, size, search }
+    const payload: PaginationDto = {
+      page: Number(page) || 1,
+      size: Number(size) || 10,
+      search,
+    }
     const result = await lastValueFrom(
       this.authService.send('find-all-users', payload).pipe(
         catchError(error => {

@@ -8,14 +8,14 @@ import { AxiosInstance } from '../axios-instance'
 import type { PaginatedResponseDto, PaginationDto } from '../generics'
 import type { CreateTaskDto, Task, UpdateTaskDto } from './dto/task-dto'
 
-export function TasksQuery(pagination: PaginationDto) {
+export function TasksQuery(params: PaginationDto) {
   return queryOptions<PaginatedResponseDto<Task>>({
-    queryKey: ['tasks'],
+    queryKey: ['tasks', params.page, params.size, params.search],
     queryFn: async () => {
       const response = await AxiosInstance.get<PaginatedResponseDto<Task>>(
         '/tasks',
         {
-          params: pagination,
+          params,
         },
       )
       return response.data

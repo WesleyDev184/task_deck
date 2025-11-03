@@ -3,8 +3,8 @@ import { HttpException, Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import {
   CreateUserDto,
-  FindAllUsersPayload,
   PaginatedResponseDto,
+  PaginationDto,
   ResponseUserDto,
   ResponseUserProfileDto,
   UpdateUserDto,
@@ -55,7 +55,7 @@ export class UsersService {
   }
 
   async findAll(
-    payload: FindAllUsersPayload,
+    payload: PaginationDto,
   ): Promise<PaginatedResponseDto<ResponseUserDto>> {
     const queryBuilder = this.usersRepository.createQueryBuilder('user')
 

@@ -14,13 +14,23 @@ export function BoardSkeleton() {
   return (
     <div className='w-full h-full flex flex-col gap-6 p-6 bg-secondary rounded-xl'>
       {/* Header */}
-      <div className='flex items-center gap-3'>
-        <div className='h-4 w-4 rounded-full bg-primary'></div>
-        <Skeleton className='h-6 w-40' />
+      <div className='flex flex-col items-start gap-4'>
+        <div className='flex items-center gap-3'>
+          <div className='h-4 w-4 rounded-full bg-primary'></div>
+          <Skeleton className='h-6 w-40' />
+        </div>
+        <span>
+          <Skeleton className='h-4 w-32' />
+        </span>
+
+        {/* Search Field Skeleton */}
+        <div className='w-full max-w-md'>
+          <div className='flex gap-2'>
+            <Skeleton className='flex-1 h-10 rounded-md' />
+            <Skeleton className='h-10 w-10 rounded-md' />
+          </div>
+        </div>
       </div>
-      <span>
-        <Skeleton className='h-4 w-24' />
-      </span>
 
       {/* Kanban Board */}
       <div className='flex overflow-x-auto gap-4 flex-1 pb-2 justify-center max-h-full'>
@@ -37,6 +47,25 @@ export function BoardSkeleton() {
             ))}
           </BoardColumn>
         ))}
+      </div>
+
+      {/* Pagination Controls Skeleton */}
+      <div className='flex items-center justify-between pt-4 border-t border-muted'>
+        <div className='text-sm'>
+          <Skeleton className='h-4 w-48' />
+        </div>
+
+        <div className='flex items-center gap-2'>
+          <Skeleton className='h-9 w-20 rounded-md' />
+
+          <div className='flex items-center gap-1'>
+            {[0, 1, 2, 3, 4].map(index => (
+              <Skeleton key={index} className='h-8 w-8 rounded-md' />
+            ))}
+          </div>
+
+          <Skeleton className='h-9 w-20 rounded-md' />
+        </div>
       </div>
     </div>
   )

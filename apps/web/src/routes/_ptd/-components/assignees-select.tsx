@@ -19,7 +19,7 @@ import { UsersQuery } from '@/http/auth/auth.query'
 import { cn } from '@/utils/utils'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ChevronsUpDown, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type AssigneesSelectProps = {
   selectedIds: string[]
@@ -32,25 +32,37 @@ export function AssigneesSelect({
 }: AssigneesSelectProps) {
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
 
   const { userId } = useAuth()
+
+  // Debounce search term
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
 
   useEffect(() => {
     if (!open) {
       setSearchTerm('')
+      setDebouncedSearchTerm('')
     }
   }, [open])
 
-  const { data: usersData, isLoading } = useQuery(
+  const { data: paginatedData, isLoading } = useQuery(
     UsersQuery({
       page: 1,
       size: 20,
+      search: debouncedSearchTerm || undefined,
     }),
   )
 
-  const users = usersData?.data || []
-
-  const usersWithoutCurrent = users.filter(user => user.id !== userId)
+  const users = [
+    ...(paginatedData?.data.filter(user => user.id !== userId) || []),
+  ]
 
   const handleSelect = (userId: string) => {
     const newIds = selectedIds.includes(userId)
@@ -62,17 +74,6 @@ export function AssigneesSelect({
   const handleRemove = (userId: string) => {
     onChange(selectedIds.filter(id => id !== userId))
   }
-
-  const filteredUsers = useMemo(() => {
-    if (!searchTerm) return usersWithoutCurrent
-
-    const lowerSearch = searchTerm.toLowerCase()
-    return usersWithoutCurrent.filter(
-      user =>
-        user.email?.toLowerCase().includes(lowerSearch) ||
-        user.username?.toLowerCase().includes(lowerSearch),
-    )
-  }, [usersWithoutCurrent, searchTerm])
 
   const selectedUsers = users.filter(user => selectedIds.includes(user.id))
 
@@ -113,7 +114,7 @@ export function AssigneesSelect({
           </Button>
         </PopoverTrigger>
         <PopoverContent className='w-full p-0'>
-          <Command>
+          <Command shouldFilter={false}>
             <CommandInput
               placeholder='Buscar por email ou nome de usuário...'
               className='h-9'
@@ -123,45 +124,50 @@ export function AssigneesSelect({
             <CommandList>
               {isLoading ? (
                 <CommandEmpty>Carregando usuários...</CommandEmpty>
-              ) : filteredUsers.length === 0 ? (
-                <CommandEmpty>Nenhum usuário encontrado.</CommandEmpty>
+              ) : !users || users.length === 0 ? (
+                <CommandEmpty>
+                  Nenhum usuário encontrado. (Total: {users?.length || 0})
+                </CommandEmpty>
               ) : (
-                <CommandGroup>
-                  {filteredUsers.map(user => (
-                    <CommandItem
-                      key={user.id}
-                      value={user.id}
-                      onSelect={() => handleSelect(user.id)}
-                    >
-                      <Check
-                        className={cn(
-                          'mr-2 h-4 w-4',
-                          selectedIds.includes(user.id)
-                            ? 'opacity-100'
-                            : 'opacity-0',
-                        )}
-                      />
-                      <div className='flex flex-col'>
-                        <span className='font-medium'>{user.username}</span>
-                        <span className='text-sm text-muted-foreground'>
-                          {user.email}
-                        </span>
-                      </div>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
+                <>
+                  <CommandGroup
+                    heading={`Usuários disponíveis (${users.length})`}
+                  >
+                    {users.map(user => {
+                      console.log('Renderizando usuário:', user)
+                      return (
+                        <CommandItem
+                          key={user.id}
+                          value={user.id}
+                          onSelect={() => {
+                            console.log('Selecionado:', user.id)
+                            handleSelect(user.id)
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              'mr-2 h-4 w-4',
+                              selectedIds.includes(user.id)
+                                ? 'opacity-100'
+                                : 'opacity-0',
+                            )}
+                          />
+                          <div className='flex flex-col'>
+                            <span className='font-medium'>{user.username}</span>
+                            <span className='text-sm text-muted-foreground'>
+                              {user.email}
+                            </span>
+                          </div>
+                        </CommandItem>
+                      )
+                    })}
+                  </CommandGroup>
+                </>
               )}
             </CommandList>
           </Command>
         </PopoverContent>
       </Popover>
-
-      {searchTerm && filteredUsers.length < usersWithoutCurrent.length && (
-        <p className='text-xs text-muted-foreground'>
-          Mostrando {filteredUsers.length} de {usersWithoutCurrent.length}{' '}
-          usuários. Digite para filtrar.
-        </p>
-      )}
     </div>
   )
 }

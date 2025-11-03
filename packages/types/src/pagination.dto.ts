@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsString,
   IsUUID,
   Min,
 } from "class-validator";
@@ -11,15 +12,22 @@ import {
 export class PaginationDto {
   @IsOptional()
   @Type(() => Number)
+  @IsNumber()
   @IsInt()
   @Min(1)
   page?: number = 1;
 
   @IsOptional()
   @Type(() => Number)
+  @IsNumber()
   @IsInt()
   @Min(1)
   size?: number = 10;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  search?: string;
 }
 
 export class PaginatedResponseDto<T> {
@@ -42,35 +50,25 @@ export class FindAllTasksPayload {
   @IsNumber()
   @IsOptional()
   page?: number;
+
   @IsNumber()
   @IsOptional()
   size?: number;
+
   @IsNotEmpty()
   @IsUUID()
   userId: string;
+
+  @IsOptional()
+  @IsNotEmpty()
+  @IsString()
+  search?: string;
 
   constructor(paginationDto: PaginationDto, userId: string) {
     this.page = paginationDto.page;
     this.size = paginationDto.size;
     this.userId = userId;
-  }
-}
-
-export class FindAllUsersPayload {
-  @IsNumber()
-  @IsOptional()
-  page?: number;
-  @IsNumber()
-  @IsOptional()
-  size?: number;
-  @IsOptional()
-  @IsNotEmpty()
-  search?: string;
-
-  constructor(paginationDto: PaginationDto, search?: string) {
-    this.page = paginationDto.page;
-    this.size = paginationDto.size;
-    this.search = search;
+    this.search = paginationDto.search;
   }
 }
 

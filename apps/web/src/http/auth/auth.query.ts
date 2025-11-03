@@ -61,7 +61,7 @@ export function UserQuery(userId: string | null) {
 
 export function UsersQuery(pagination: PaginationDto) {
   return queryOptions<PaginatedResponseDto<User>>({
-    queryKey: ['users'],
+    queryKey: ['users', pagination],
     queryFn: async () => {
       const response = await AxiosInstance.get<PaginatedResponseDto<User>>(
         '/auth/users',
@@ -69,6 +69,7 @@ export function UsersQuery(pagination: PaginationDto) {
           params: pagination,
         },
       )
+
       return response.data
     },
     staleTime: 10 * 60 * 1000, // 10 minutes

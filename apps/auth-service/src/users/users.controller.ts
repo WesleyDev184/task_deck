@@ -1,7 +1,7 @@
 import { RpcExceptionInterceptor } from '@/shared/interceptors/rpc-exception.interceptor'
 import { Controller, HttpException, UseInterceptors } from '@nestjs/common'
 import { MessagePattern, Payload } from '@nestjs/microservices'
-import { CreateUserDto, FindAllUsersPayload, UpdateUserDto } from '@repo/types'
+import { CreateUserDto, PaginationDto, UpdateUserDto } from '@repo/types'
 import { UsersService } from './users.service'
 
 @Controller()
@@ -15,7 +15,7 @@ export class UsersController {
   }
 
   @MessagePattern('find-all-users')
-  async findAll(@Payload() payload: FindAllUsersPayload) {
+  async findAll(@Payload() payload: PaginationDto) {
     return await this.usersService.findAll(payload)
   }
 

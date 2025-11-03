@@ -1,6 +1,7 @@
 export interface PaginationDto {
   page?: number
   size?: number
+  search?: string
 }
 
 export interface PaginatedResponseDto<T> {
@@ -9,12 +10,6 @@ export interface PaginatedResponseDto<T> {
   total: number
   totalPages: number
   data: T[]
-}
-
-export interface FindAllUsersPayload {
-  page?: number
-  size?: number
-  search?: string
 }
 
 export interface GetCommentsPayload {
