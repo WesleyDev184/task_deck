@@ -16,43 +16,54 @@ async function bootstrap() {
   const logger = new Logger()
 
   // Configurar CORS baseado no ambiente
-  const isDevelopment = process.env.NODE_ENV === 'development'
+  const isDevelopment =
+    process.env.NODE_ENV === 'development' || !process.env.NODE_ENV
 
-  const corsOrigins = isDevelopment
-    ? [
-        'http://localhost:3000',
-        'http://localhost:3001',
-        'http://127.0.0.1:3000',
-        'http://web:3000',
-      ]
-    : process.env.ALLOWED_ORIGINS?.split(',') || []
+  if (isDevelopment) {
+    // Em desenvolvimento, permitir todas as origens
+    app.enableCors({
+      origin: true, // Permite todas as origens em desenvolvimento
+      credentials: true,
+      methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+      exposedHeaders: ['Content-Type', 'Authorization'],
+      maxAge: 86400,
+    })
+    logger.log('CORS habilitado para todas as origens (modo desenvolvimento)')
+  } else {
+    // Em produção, usar lista de origens permitidas
+    const corsOrigins = process.env.ALLOWED_ORIGINS?.split(',') || []
 
-  const corsOptions = {
-    origin: (
-      origin: string | undefined,
-      callback: (err: Error | null, allow?: boolean) => void,
-    ) => {
-      // Permitir requisições sem origin (Postman, curl, etc)
-      if (!origin) {
-        callback(null, true)
-        return
-      }
+    const corsOptions = {
+      origin: (
+        origin: string | undefined,
+        callback: (err: Error | null, allow?: boolean) => void,
+      ) => {
+        // Permitir requisições sem origin (Postman, curl, etc)
+        if (!origin) {
+          callback(null, true)
+          return
+        }
 
-      if (corsOrigins.includes(origin)) {
-        callback(null, true)
-      } else {
-        logger.warn(`CORS - Origem bloqueada: ${origin}`)
-        callback(new Error('Not allowed by CORS'))
-      }
-    },
-    credentials: true,
-    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
-    exposedHeaders: ['Content-Type', 'Authorization'],
-    maxAge: 86400,
+        if (corsOrigins.includes(origin)) {
+          callback(null, true)
+        } else {
+          logger.warn(`CORS - Origem bloqueada: ${origin}`)
+          callback(new Error('Not allowed by CORS'))
+        }
+      },
+      credentials: true,
+      methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+      exposedHeaders: ['Content-Type', 'Authorization'],
+      maxAge: 86400,
+    }
+
+    app.enableCors(corsOptions)
+    logger.log(
+      `CORS habilitado para origens específicas: ${corsOrigins.join(', ')}`,
+    )
   }
-
-  app.enableCors(corsOptions)
 
   const config = new DocumentBuilder()
     .setTitle('Fullstack Challenge API')

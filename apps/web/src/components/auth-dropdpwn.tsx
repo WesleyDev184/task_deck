@@ -39,16 +39,21 @@ export default function AuthDropdown({ user }: AuthDropdownProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant='outline' size='icon'>
+        <Button
+          variant='outline'
+          size='icon'
+          className='h-8 w-8 sm:h-10 sm:w-10'
+        >
           <UserRoundIcon
-            size={20}
-            className=' text-primary'
+            className='h-4 w-4 sm:h-5 sm:w-5 text-primary'
             aria-hidden='true'
           />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className='w-56' align='start'>
-        <DropdownMenuLabel>Conta de {user.username}</DropdownMenuLabel>
+      <DropdownMenuContent className='w-56' align='end'>
+        <DropdownMenuLabel className='text-sm'>
+          Conta de {user.username}
+        </DropdownMenuLabel>
         <DropdownMenuGroup>
           <DropdownMenuItem disabled>
             <div className='flex flex-col'>

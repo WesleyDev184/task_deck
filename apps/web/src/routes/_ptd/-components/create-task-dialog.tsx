@@ -109,7 +109,7 @@ export function CreateTaskDialog({ children, status }: CreateTaskDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className='max-w-2xl'>
+      <DialogContent className='max-w-2xl max-h-[90vh] overflow-y-auto'>
         <DialogHeader>
           <DialogTitle>Criar Tarefa</DialogTitle>
           <DialogDescription>
@@ -117,7 +117,10 @@ export function CreateTaskDialog({ children, status }: CreateTaskDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className='space-y-4 sm:space-y-6'
+        >
           <FieldGroup>
             <FieldSeparator className='*:data-[slot=field-separator-content]:bg-card'>
               Informações Básicas

@@ -133,26 +133,26 @@ export function Board({ userName }: BoardProps) {
   )
 
   return (
-    <div className='w-full h-full flex flex-col gap-6 p-6 bg-secondary rounded-xl'>
+    <div className='w-full h-full flex flex-col gap-3 sm:gap-6 p-3 sm:p-6 bg-secondary rounded-xl'>
       {/* Header */}
-      <div className='flex flex-col items-start gap-4'>
-        <div className='flex items-center gap-3'>
-          <div className='h-4 w-4 rounded-full bg-primary'></div>
-          <h1 className='text-xl font-semibold'>
+      <div className='flex flex-col items-start gap-3 sm:gap-4'>
+        <div className='flex items-center gap-2 sm:gap-3'>
+          <div className='h-3 w-3 sm:h-4 sm:w-4 rounded-full bg-primary'></div>
+          <h1 className='text-lg sm:text-xl font-semibold'>
             Board de Tarefas - {userName}
           </h1>
         </div>
-        <span className='text-sm text-muted-foreground'>
+        <span className='text-xs sm:text-sm text-muted-foreground'>
           Gerencie suas tarefas de forma visual
         </span>
 
         {/* Search Field */}
-        <div className='w-full max-w-md relative '>
+        <div className='w-full max-w-md relative'>
           <div className='flex gap-2 items-center'>
             <div className='relative flex-1 flex items-center'>
               <input
                 type='text'
-                placeholder='Buscar tarefas por título ou descrição...'
+                placeholder='Buscar tarefas...'
                 value={inputValue}
                 onChange={e => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -168,7 +168,12 @@ export function Board({ userName }: BoardProps) {
                 </button>
               )}
             </div>
-            <Button size={'icon'} onClick={handleSearch} title='Buscar'>
+            <Button
+              size={'icon'}
+              onClick={handleSearch}
+              title='Buscar'
+              className='shrink-0'
+            >
               <Search className='w-4 h-4' />
             </Button>
           </div>
@@ -181,7 +186,7 @@ export function Board({ userName }: BoardProps) {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div className='flex overflow-x-auto gap-4 flex-1 pb-2 justify-center max-h-full'>
+        <div className='flex overflow-x-auto gap-3 sm:gap-4 flex-1 pb-2 justify-start sm:justify-center max-h-full min-h-0'>
           {columns.map(column => {
             const tasksRes = getTasksByStatus(column.key as TaskStatusEnum)
 
@@ -202,7 +207,7 @@ export function Board({ userName }: BoardProps) {
         </div>
         <DragOverlay>
           {activeTaskId ? (
-            <div className='bg-card rounded-lg p-3 shadow-2xl border border-ring scale-105 ring-2 ring-primary/50 w-80 cursor-grabbing'>
+            <div className='bg-card rounded-lg p-2.5 sm:p-3 shadow-2xl border border-ring scale-105 ring-2 ring-primary/50 w-72 sm:w-80 cursor-grabbing'>
               {(() => {
                 const task = getTaskById(activeTaskId)
                 if (!task) return null
@@ -214,31 +219,39 @@ export function Board({ userName }: BoardProps) {
       </DndContext>
 
       {/* Pagination Controls */}
-      <div className='flex items-center justify-between pt-4 border-t border-muted'>
-        <div className='text-sm text-muted-foreground'>
+      <div className='flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0 pt-3 sm:pt-4 border-t border-muted'>
+        <div className='text-xs sm:text-sm text-muted-foreground text-center sm:text-left'>
           Página {currentPage} de {tasks?.totalPages || 1} • Total:{' '}
           {tasks?.total || 0} tarefas
         </div>
 
-        <div className='flex items-center gap-2'>
+        <div className='flex items-center gap-2 flex-wrap justify-center'>
           <button
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
-            className='flex items-center gap-1 px-3 py-2 rounded-md border border-input hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+            className='flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md border border-input hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs sm:text-sm'
           >
-            <ChevronLeft className='w-4 h-4' />
-            Anterior
+            <ChevronLeft className='w-3 h-3 sm:w-4 sm:h-4' />
+            <span className='hidden sm:inline'>Anterior</span>
           </button>
 
           <div className='flex items-center gap-1'>
             {Array.from(
-              { length: tasks?.totalPages || 1 },
-              (_, i) => i + 1,
+              { length: Math.min(tasks?.totalPages || 1, 5) },
+              (_, i) => {
+                const totalPages = tasks?.totalPages || 1
+                if (totalPages <= 5) return i + 1
+
+                // Show first page, current page -1, current, current +1, and last page
+                if (currentPage <= 3) return i + 1
+                if (currentPage >= totalPages - 2) return totalPages - 4 + i
+                return currentPage - 2 + i
+              },
             ).map(page => (
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`w-8 h-8 rounded-md text-sm font-medium transition-colors ${
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                   currentPage === page
                     ? 'bg-primary text-primary-foreground'
                     : 'border border-input hover:bg-accent'
@@ -254,10 +267,10 @@ export function Board({ userName }: BoardProps) {
               setCurrentPage(Math.min(tasks?.totalPages || 1, currentPage + 1))
             }
             disabled={currentPage === (tasks?.totalPages || 1)}
-            className='flex items-center gap-1 px-3 py-2 rounded-md border border-input hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+            className='flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md border border-input hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs sm:text-sm'
           >
-            Próxima
-            <ChevronRight className='w-4 h-4' />
+            <span className='hidden sm:inline'>Próxima</span>
+            <ChevronRight className='w-3 h-3 sm:w-4 sm:h-4' />
           </button>
         </div>
       </div>

@@ -24,7 +24,6 @@ export class NotificationSubscriber
   }
 
   afterInsert(event: InsertEvent<Notification>) {
-    console.log(`AFTER NOTIFICATION INSERTED: `, event.entity)
     const data = event.entity
     data.assigneeIds.forEach(assigneeId => {
       const { assigneeIds, ...rest } = data

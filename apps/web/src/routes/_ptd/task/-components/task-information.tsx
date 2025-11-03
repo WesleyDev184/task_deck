@@ -10,26 +10,42 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 
 type TaskInformationProps = {
   task: Task
+  inSheet?: boolean
 }
 
-export function TaskInformation({ task }: TaskInformationProps) {
+export function TaskInformation({
+  task,
+  inSheet = false,
+}: TaskInformationProps) {
   const assigneesIds = [...task?.assignees.map(assignee => assignee.userId)]
   const { data: emailMap } = useSuspenseQuery(EmailsQuery(assigneesIds))
 
+  const containerClasses = inSheet
+    ? 'space-y-4 sm:space-y-6 max-w-full'
+    : 'col-span-1 overflow-hidden bg-muted rounded-lg max-w-full h-full'
+
+  const innerClasses = inSheet
+    ? 'space-y-4 sm:space-y-6 overflow-y-auto max-w-full'
+    : 'border rounded-lg p-3 sm:p-6 space-y-4 sm:space-y-6 h-full overflow-y-auto max-w-full'
+
   return (
-    <div className='col-span-1 overflow-hidden bg-muted'>
-      <div className='border rounded-lg p-6 space-y-6 h-full overflow-y-auto'>
+    <div className={containerClasses}>
+      <div className={innerClasses}>
         {/* Description */}
-        <div>
-          <h3 className='font-semibold mb-2'>Description</h3>
-          <p className='text-sm text-muted-foreground'>{task.description}</p>
+        <div className='max-w-full'>
+          <h3 className='font-semibold mb-2 text-sm sm:text-base'>
+            Description
+          </h3>
+          <p className='text-xs sm:text-sm text-muted-foreground wrap-break-word whitespace-pre-wrap'>
+            {task.description}
+          </p>
         </div>
 
         {/* Status */}
         <div>
-          <h3 className='font-semibold mb-2'>Status</h3>
+          <h3 className='font-semibold mb-2 text-sm sm:text-base'>Status</h3>
           <div
-            className={`text-sm w-max px-2 py-0.5 rounded-md font-medium ${STATUS_COLORS[task.status as TaskStatusEnum]}`}
+            className={`text-xs sm:text-sm w-max px-2 py-0.5 rounded-md font-medium ${STATUS_COLORS[task.status as TaskStatusEnum]}`}
           >
             {STATUS_LABELS[task.status as TaskStatusEnum]}
           </div>
@@ -37,9 +53,9 @@ export function TaskInformation({ task }: TaskInformationProps) {
 
         {/* Priority */}
         <div>
-          <h3 className='font-semibold mb-2'>Priority</h3>
+          <h3 className='font-semibold mb-2 text-sm sm:text-base'>Priority</h3>
           <div
-            className={`text-sm w-max px-2 py-0.5 rounded-md font-medium ${PRIORITY_COLORS[task.priority as TaskPriorityEnum]}`}
+            className={`text-xs sm:text-sm w-max px-2 py-0.5 rounded-md font-medium ${PRIORITY_COLORS[task.priority as TaskPriorityEnum]}`}
           >
             {PRIORITY_LABELS[task.priority as TaskPriorityEnum]}
           </div>
@@ -47,12 +63,12 @@ export function TaskInformation({ task }: TaskInformationProps) {
 
         {/* Due Date */}
         <div>
-          <h3 className='font-semibold mb-2'>
+          <h3 className='font-semibold mb-2 text-sm sm:text-base'>
             {new Date(task.dueAt) < new Date() ? 'Expirada em' : 'Expira em'}
           </h3>
           <p
             className={cn(
-              'text-sm',
+              'text-xs sm:text-sm',
               new Date(task.dueAt) < new Date()
                 ? 'text-destructive'
                 : 'text-muted-foreground',
@@ -69,9 +85,9 @@ export function TaskInformation({ task }: TaskInformationProps) {
         </div>
 
         {/* Assignees */}
-        <div>
-          <h3 className='font-semibold mb-3'>Assignees</h3>
-          <div className='flex flex-wrap gap-2 w-full'>
+        <div className='max-w-full'>
+          <h3 className='font-semibold mb-3 text-sm sm:text-base'>Assignees</h3>
+          <div className='flex flex-col gap-2 w-full'>
             {assigneesIds && assigneesIds.length > 0 ? (
               assigneesIds.map(userId => {
                 const email = emailMap[userId]
@@ -79,23 +95,25 @@ export function TaskInformation({ task }: TaskInformationProps) {
                 const initials = username.slice(0, 2).toUpperCase()
 
                 return (
-                  <div key={userId} className='flex items-center gap-1'>
+                  <div key={userId} className='flex items-center gap-2 min-w-0'>
                     <Avatar
-                      className='h-8 w-8 text-primary text-xs font-medium shrink-0'
+                      className='h-6 w-6 sm:h-8 sm:w-8 text-primary text-xs font-medium shrink-0'
                       title={email}
                     >
                       <AvatarFallback className='bg-card'>
                         {initials}
                       </AvatarFallback>
                     </Avatar>
-                    <span className='text-sm text-muted-foreground truncate'>
+                    <span className='text-xs sm:text-sm text-muted-foreground truncate min-w-0'>
                       {email}
                     </span>
                   </div>
                 )
               })
             ) : (
-              <p className='text-sm text-muted-foreground'>No assignees</p>
+              <p className='text-xs sm:text-sm text-muted-foreground'>
+                No assignees
+              </p>
             )}
           </div>
         </div>

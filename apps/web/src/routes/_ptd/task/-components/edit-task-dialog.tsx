@@ -152,125 +152,132 @@ export function EditTaskDialog({ task, children }: EditTaskDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {children || (
-          <Button variant='outline' size={'icon'}>
+          <Button variant='outline' size={'icon'} className='shrink-0'>
             <Pen className='text-yellow-500' />
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className='max-w-2xl'>
-        <DialogHeader>
+      <DialogContent className='max-w-2xl max-h-[90vh] flex flex-col'>
+        <DialogHeader className='shrink-0'>
           <DialogTitle>Editar Tarefa</DialogTitle>
           <DialogDescription>
             Atualize os detalhes da sua tarefa
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
-          <FieldGroup>
-            <FieldSeparator className='*:data-[slot=field-separator-content]:bg-card'>
-              Informações Básicas
-            </FieldSeparator>
+        <div className='overflow-y-auto flex-1 pr-2'>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className='space-y-4 sm:space-y-6'
+          >
+            <FieldGroup>
+              <FieldSeparator className='*:data-[slot=field-separator-content]:bg-card'>
+                Informações Básicas
+              </FieldSeparator>
 
-            {/* Title */}
-            <Field>
-              <FieldLabel htmlFor='title'>Título</FieldLabel>
-              <Input
-                id='title'
-                type='text'
-                placeholder='Título da tarefa'
-                {...register('title')}
-              />
-              {errors.title && <FieldError>{errors.title.message}</FieldError>}
-            </Field>
+              {/* Title */}
+              <Field>
+                <FieldLabel htmlFor='title'>Título</FieldLabel>
+                <Input
+                  id='title'
+                  type='text'
+                  placeholder='Título da tarefa'
+                  {...register('title')}
+                />
+                {errors.title && (
+                  <FieldError>{errors.title.message}</FieldError>
+                )}
+              </Field>
 
-            {/* Description */}
-            <Field>
-              <FieldLabel htmlFor='description'>Descrição</FieldLabel>
-              <Textarea
-                id='description'
-                placeholder='Descrição detalhada da tarefa'
-                {...register('description')}
-              />
-              {errors.description && (
-                <FieldError>{errors.description.message}</FieldError>
-              )}
-            </Field>
-          </FieldGroup>
+              {/* Description */}
+              <Field>
+                <FieldLabel htmlFor='description'>Descrição</FieldLabel>
+                <Textarea
+                  id='description'
+                  placeholder='Descrição detalhada da tarefa'
+                  {...register('description')}
+                />
+                {errors.description && (
+                  <FieldError>{errors.description.message}</FieldError>
+                )}
+              </Field>
+            </FieldGroup>
 
-          <FieldGroup>
-            <FieldSeparator className='*:data-[slot=field-separator-content]:bg-card'>
-              Detalhes da Tarefa
-            </FieldSeparator>
+            <FieldGroup>
+              <FieldSeparator className='*:data-[slot=field-separator-content]:bg-card'>
+                Detalhes da Tarefa
+              </FieldSeparator>
 
-            <Field>
-              <DatePicker
-                prefix='editTaskDueDate'
-                value={watch('dueAt')}
-                onChange={date => setValue('dueAt', date ?? undefined)}
-                useQueryState={false}
-              />
-            </Field>
+              <Field>
+                <DatePicker
+                  prefix='editTaskDueDate'
+                  value={watch('dueAt')}
+                  onChange={date => setValue('dueAt', date ?? undefined)}
+                  useQueryState={false}
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor='priority'>Prioridade</FieldLabel>
-              <Select
-                value={watch('priority') || ''}
-                onValueChange={value => setValue('priority', value as any)}
-              >
-                <SelectTrigger id='priority'>
-                  <SelectValue placeholder='Selecione uma prioridade' />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.values(TaskPriorityEnum).map(priority => (
-                    <SelectItem key={priority} value={priority}>
-                      {priority}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.priority && (
-                <FieldError>{errors.priority.message}</FieldError>
-              )}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor='priority'>Prioridade</FieldLabel>
+                <Select
+                  value={watch('priority') || ''}
+                  onValueChange={value => setValue('priority', value as any)}
+                >
+                  <SelectTrigger id='priority'>
+                    <SelectValue placeholder='Selecione uma prioridade' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.values(TaskPriorityEnum).map(priority => (
+                      <SelectItem key={priority} value={priority}>
+                        {priority}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.priority && (
+                  <FieldError>{errors.priority.message}</FieldError>
+                )}
+              </Field>
 
-            {/* Status */}
-            <Field>
-              <FieldLabel htmlFor='status'>Status</FieldLabel>
-              <Select
-                value={watch('status') || ''}
-                onValueChange={value => setValue('status', value as any)}
-              >
-                <SelectTrigger id='status'>
-                  <SelectValue placeholder='Selecione um status' />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.values(TaskStatusEnum).map(status => (
-                    <SelectItem key={status} value={status}>
-                      {status}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.status && (
-                <FieldError>{errors.status.message}</FieldError>
-              )}
-            </Field>
+              {/* Status */}
+              <Field>
+                <FieldLabel htmlFor='status'>Status</FieldLabel>
+                <Select
+                  value={watch('status') || ''}
+                  onValueChange={value => setValue('status', value as any)}
+                >
+                  <SelectTrigger id='status'>
+                    <SelectValue placeholder='Selecione um status' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.values(TaskStatusEnum).map(status => (
+                      <SelectItem key={status} value={status}>
+                        {status}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.status && (
+                  <FieldError>{errors.status.message}</FieldError>
+                )}
+              </Field>
 
-            {/* Assignees */}
-            <Field>
-              <FieldLabel htmlFor='assignees'>Designados</FieldLabel>
-              <AssigneesSelect
-                selectedIds={watch('assigneeIds') || []}
-                onChange={ids => setValue('assigneeIds', ids)}
-              />
-              {errors.assigneeIds && (
-                <FieldError>{errors.assigneeIds.message}</FieldError>
-              )}
-            </Field>
-          </FieldGroup>
-        </form>
+              {/* Assignees */}
+              <Field>
+                <FieldLabel htmlFor='assignees'>Designados</FieldLabel>
+                <AssigneesSelect
+                  selectedIds={watch('assigneeIds') || []}
+                  onChange={ids => setValue('assigneeIds', ids)}
+                />
+                {errors.assigneeIds && (
+                  <FieldError>{errors.assigneeIds.message}</FieldError>
+                )}
+              </Field>
+            </FieldGroup>
+          </form>
+        </div>
 
-        <DialogFooter>
+        <DialogFooter className='shrink-0 mt-4'>
           <Button
             type='button'
             variant='outline'

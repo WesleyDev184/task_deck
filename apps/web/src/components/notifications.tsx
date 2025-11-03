@@ -41,26 +41,26 @@ function NotificationItem({
   })
 
   return (
-    <div className='p-4 border-b last:border-b-0 rounded-md bg-card hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors relative'>
+    <div className='p-3 sm:p-4 border-b last:border-b-0 rounded-md bg-card hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors relative'>
       <Link
         to='/task/$taskId'
         params={{ taskId: notification.taskId }}
-        className='flex items-start gap-3'
+        className='flex items-start gap-2 sm:gap-3'
       >
         <div
-          className={`inline-flex items-center justify-center rounded-md p-2 shrink-0 ${CATEGORY_COLORS[notification.category]}`}
+          className={`inline-flex items-center justify-center rounded-md p-1.5 sm:p-2 shrink-0 ${CATEGORY_COLORS[notification.category]}`}
           title={notification.category}
         >
           {getCategoryIcon(notification.category)}
         </div>
-        <div className='flex-1 min-w-0'>
-          <h4 className='font-semibold text-sm text-gray-900 dark:text-gray-50 truncate'>
+        <div className='flex-1 min-w-0 pr-6'>
+          <h4 className='font-semibold text-xs sm:text-sm text-gray-900 dark:text-gray-50 truncate'>
             {notification.title}
           </h4>
-          <p className='text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mt-1'>
+          <p className='text-xs sm:text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mt-1'>
             {notification.content}
           </p>
-          <p className='text-xs text-gray-500 dark:text-gray-500 mt-2'>
+          <p className='text-xs text-gray-500 dark:text-gray-500 mt-1 sm:mt-2'>
             {timeAgo}
           </p>
         </div>
@@ -69,10 +69,10 @@ function NotificationItem({
         <Button
           variant='ghost'
           size={'icon'}
-          className='absolute top-2 right-2 text-xs text-gray-500 dark:text-gray-400'
+          className='absolute top-1 right-1 sm:top-2 sm:right-2 text-xs text-gray-500 dark:text-gray-400 h-6 w-6 sm:h-8 sm:w-8'
           onClick={() => onRead(notification.id)}
         >
-          <X className='w-4 h-4' />
+          <X className='w-3 h-3 sm:w-4 sm:h-4' />
         </Button>
       </div>
     </div>
@@ -102,20 +102,24 @@ export function Notifications() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant='outline' size='icon' className='relative'>
-          <Bell className='w-5 h-5 text-primary' />
+        <Button
+          variant='outline'
+          size='icon'
+          className='relative h-8 w-8 sm:h-10 sm:w-10'
+        >
+          <Bell className='w-4 h-4 sm:w-5 sm:h-5 text-primary' />
           {unreadCount > 0 && (
             <span className='absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full' />
           )}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className='w-80 border border-input rounded-md p-3'
+        className='w-[calc(100vw-2rem)] sm:w-80 border border-input rounded-md p-2 sm:p-3'
         align='end'
       >
-        <div className='border-b px-4 py-3'>
+        <div className='border-b px-3 sm:px-4 py-2 sm:py-3'>
           <div className='flex items-center justify-between'>
-            <h2 className='font-semibold text-sm'>Notificações</h2>
+            <h2 className='font-semibold text-xs sm:text-sm'>Notificações</h2>
             {isConnected && (
               <span className='text-xs text-green-600 dark:text-green-400'>
                 ✓ Conectado
@@ -131,9 +135,9 @@ export function Notifications() {
             {unreadCount} {unreadCount === 1 ? 'notificação' : 'notificações'}
           </p>
         </div>
-        <ScrollArea className='max-h-96 overflow-auto'>
+        <ScrollArea className='max-h-[60vh] sm:max-h-96 overflow-auto'>
           {wsNotifications.length > 0 ? (
-            <div className='flex flex-col gap-2'>
+            <div className='flex flex-col gap-1 sm:gap-2'>
               {wsNotifications.map(notification => (
                 <NotificationItem
                   key={notification.id}
@@ -143,8 +147,8 @@ export function Notifications() {
               ))}
             </div>
           ) : (
-            <div className='p-8 text-center'>
-              <p className='text-sm text-gray-500 dark:text-gray-400'>
+            <div className='p-6 sm:p-8 text-center'>
+              <p className='text-xs sm:text-sm text-gray-500 dark:text-gray-400'>
                 Nenhuma notificação no momento
               </p>
             </div>

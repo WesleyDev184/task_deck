@@ -12,7 +12,7 @@ function index() {
   const { user } = useAuth()
 
   return (
-    <div className='flex flex-col justify-start items-center w-full h-full p-4'>
+    <div className='flex flex-col justify-start items-center w-full h-full p-2 sm:p-4'>
       <Suspense fallback={<BoardSkeleton />}>
         <Board userName={user?.username ?? 'guest'} />
       </Suspense>

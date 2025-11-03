@@ -67,23 +67,23 @@ export function BoardCard({ task }: BoardCardProps) {
             {...listeners}
             {...attributes}
             className={cn(
-              'bg-card rounded-lg p-3 shadow border',
+              'bg-card rounded-lg p-2.5 sm:p-3 shadow border',
               isNodeDragging
                 ? 'invisible'
                 : 'border-border hover:shadow-md hover:border-ring cursor-grab active:cursor-grabbing',
             )}
           >
-            <h3 className='font-semibold text-sm mb-2 line-clamp-2 text-foreground'>
+            <h3 className='font-semibold text-xs sm:text-sm mb-1.5 sm:mb-2 line-clamp-2 text-foreground'>
               {task.title}
             </h3>
 
-            <p className='text-xs text-muted-foreground mb-3 line-clamp-2'>
+            <p className='text-xs text-muted-foreground mb-2 sm:mb-3 line-clamp-2'>
               {task.description}
             </p>
 
             <div className='flex items-center justify-between gap-2 mt-2'>
               <span
-                className={`text-xs px-2 py-0.5 rounded-md font-medium ${priorityColor}`}
+                className={`text-xs px-1.5 sm:px-2 py-0.5 rounded-md font-medium ${priorityColor}`}
               >
                 {priorityLabel}
               </span>
@@ -96,7 +96,7 @@ export function BoardCard({ task }: BoardCardProps) {
                   return (
                     <Avatar
                       key={assignee.userId}
-                      className='h-8 w-8 text-primary border-2 border-card'
+                      className='h-6 w-6 sm:h-8 sm:w-8 text-primary border-2 border-card'
                     >
                       <AvatarFallback className='text-xs'>
                         {initials}
@@ -105,7 +105,7 @@ export function BoardCard({ task }: BoardCardProps) {
                   )
                 })}
                 {task.assignees.length > 2 && (
-                  <div className='h-8 w-8 text-primary rounded-full bg-muted border-2 border-card flex items-center justify-center text-xs font-medium'>
+                  <div className='h-6 w-6 sm:h-8 sm:w-8 text-primary rounded-full bg-muted border-2 border-card flex items-center justify-center text-xs font-medium'>
                     +{task.assignees.length - 2}
                   </div>
                 )}
